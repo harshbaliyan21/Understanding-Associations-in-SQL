@@ -1,27 +1,86 @@
-const Sequelize=require('sequelize');
+const Sequelize = require('sequelize');
+const sequelize = require('../utils/db-connection');
 
-const sequelize= require('../utils/db-connection');
-const { all } = require('../routes/userroutes');
-
-const Student = sequelize.define('student', {
+const users = sequelize.define('users', {
 	id: {
 		type: Sequelize.INTEGER,
 		autoIncrement: true,
-		primaryKey: true,
-		allowNull: false
+		primaryKey: true
 	},
-
 	name: {
 		type: Sequelize.STRING,
-		allowNull: false	
+		allowNull: false
 	},
-
 	email: {
 		type: Sequelize.STRING,
 		allowNull: false,
-		unique: true,	
-	},
-
+		unique: true
+	}
 });
 
-module.exports = Student;
+const buses = sequelize.define('buses', {
+	id: {
+		type: Sequelize.INTEGER,
+		autoIncrement: true,
+		primaryKey: true
+	},
+	busnumber: {
+		type: Sequelize.STRING,
+		allowNull: false
+	},
+	seats: {
+		type: Sequelize.INTEGER,
+		allowNull: false
+	}
+});
+
+const bookings = sequelize.define('bookings', {
+	id: {
+		type: Sequelize.INTEGER,
+		autoIncrement: true,
+		primaryKey: true
+	},
+	userId: {
+		type: Sequelize.INTEGER,
+		allowNull: false,
+		references: {
+			model: 'users',
+			key: 'id'
+		}
+	},
+	busId: {
+		type: Sequelize.INTEGER,
+		allowNull: false,
+		references: {
+			model: 'buses',
+			key: 'id'
+		}
+	}
+});
+
+const payment = sequelize.define('payment', {
+	id: {
+		type: Sequelize.INTEGER,
+		autoIncrement: true,
+		primaryKey: true
+	},
+	bookingId: {
+		type: Sequelize.INTEGER,
+		allowNull: false,
+		references: {
+			model: 'bookings',
+			key: 'id'
+		}
+	},
+	amount: {
+		type: Sequelize.FLOAT,
+		allowNull: false
+	}
+});
+
+module.exports = {
+	users,
+	buses,
+	bookings,
+	payment
+};
