@@ -1,16 +1,21 @@
 const express = require('express');
-const cors = require('cors');
-const sequelize = require('./utils/db-connection');
-const userRoutes = require('./routes/userroutes');
+const db = require('./utils/db-connection');
+const studentroutes = require('./routes/userroutes');
+
+// models 
+require('./models');
 
 const app = express();
 
-app.use(cors());
 app.use(express.json());
 
-app.use('/users', userRoutes);
+app.get('/', (req, res) => {
+    res.send('Welcome to the Student API');
+});
 
-sequelize.sync({ alter: true }).then(() => {
+app.use('/students', studentroutes);
+
+db.sync({ force:true }).then(() => {
     console.log("Database synced");
     app.listen(3000, () => {
         console.log("Server running on port 3000");

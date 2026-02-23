@@ -1,15 +1,15 @@
-const User = require('../models/user');
-
-// ADD USER
-exports.addUser = async (req, res) => {
+const Student = require('../models/student');
+const IdentityCard = require('../models/identitycard');
+// ADD student
+exports.addstudent = async (req, res) => {
     try {
-        const { name, email, phone } = req.body;
+        const { name, email } = req.body;
 
-        const user = await User.create({ name, email, phone });
+        const student = await Student.create({ name, email });
 
         res.status(201).json({
             success: true,
-            user: user
+            student: student
         });
 
     } catch (err) {
@@ -20,15 +20,19 @@ exports.addUser = async (req, res) => {
     }
 };
 
-
-// GET USERS
-exports.getUsers = async (req, res) => {
+exports.addingvalue = async (req, res) => {
     try {
-        const users = await User.findAll();
+        const student = await Student.create(req.body.student);
 
-        res.status(200).json({
+        const identityCard = await IdentityCard.create({
+            ...req.body.IdentityCard,
+            studentId: student.id
+        });
+
+        res.status(201).json({
             success: true,
-            users: users
+            student,
+            identityCard
         });
 
     } catch (err) {
@@ -40,31 +44,8 @@ exports.getUsers = async (req, res) => {
 };
 
 
-// DELETE USER
-exports.deleteUser = async (req, res) => {
-    try {
-        const { id } = req.params;
 
-        const user = await User.findByPk(id);
 
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
 
-        await user.destroy();
 
-        res.status(200).json({
-            success: true,
-            message: "User deleted successfully"
-        });
 
-    } catch (err) {
-        res.status(500).json({
-            success: false,
-            error: err.message
-        });
-    }
-};
